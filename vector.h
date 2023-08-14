@@ -11,8 +11,8 @@ namespace epc
     public:
         vector() noexcept { }        
 
-        vector(const vector&) = delete;
-        vector& operator=(const vector&) = delete;
+        vector(const vector&) { }
+        vector& operator=(const vector&) { }
 
         ~vector() { }
 
@@ -23,9 +23,14 @@ namespace epc
         const T& operator[](size_t) const { }
 
         void push_back(const T&) { }
+        void pop_back() { }
+
+        void reserve(size_t) { }
 
         size_t capacity() const { }
         size_t size() const { }
+
+        void swap(vector& other) noexcept { }
     };
 }
 
