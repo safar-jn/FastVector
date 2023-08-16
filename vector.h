@@ -30,7 +30,7 @@ namespace epc
         size_t capacity() const { }
         size_t size() const { }
 
-        void swap(vector& other) noexcept { }
+        void swap(vector&) noexcept { }
     };
 }
 
