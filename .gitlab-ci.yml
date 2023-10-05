@@ -6,6 +6,6 @@ main:
         - apk add build-base
         - apk add boost-dev
         - make test        
-        - ./test --log_level=warning --result_code=no
+        - ./test --log_level=message --result_code=no
         - ./test --log_level=all --result_code=no 
         
