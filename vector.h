@@ -12,12 +12,15 @@ namespace epc
             vector () noexcept: _capacity(0), _size(0), _storage(nullptr)
             {}
 
-            vector (const vector& other): _capacity(other._capacity), _size(other._size)
+            vector (const vector& other): _capacity(other._capacity), _size(other._size), _storage(other._storage)
             {
                 try
                 {
-                    _storage = new T[_capacity];
-                    std::copy(other._storage, other._storage + other._size, _storage);
+                    if (_storage != nullptr)
+                    {
+                        _storage = new T[_capacity];
+                        std::copy(other._storage, other._storage + other._size, _storage);
+                    }
                 }
                 catch (...)
                 {
