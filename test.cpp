@@ -49,7 +49,8 @@ BOOST_AUTO_TEST_CASE(capacity_allocation)
       BOOST_TEST( v.size() == 0 );
       BOOST_TEST( v.capacity() == 1 );
 
-      BOOST_TEST_WARN( X::counter(X::DEFAULT_CONSTRUCTED) == 1 );
+      BOOST_TEST( X::counter(X::DEFAULT_CONSTRUCTED) == 0 );
+      BOOST_TEST( X::counter(X::CONSTRUCTED) == 0 );
 
       auto data = v.data();
 
@@ -60,8 +61,8 @@ BOOST_AUTO_TEST_CASE(capacity_allocation)
       BOOST_TEST( v.size() == 0 );
       BOOST_TEST( v.capacity() == 7 );
 
-      BOOST_TEST_WARN( X::counter(X::DEFAULT_CONSTRUCTED) == 8 );
-      BOOST_TEST_WARN( X::counter(X::DESTRUCTED) == 1 );
+      BOOST_TEST( X::counter(X::DEFAULT_CONSTRUCTED) == 0 );
+      BOOST_TEST( X::counter(X::CONSTRUCTED) == 0 );
 
       data = v.data();
 
@@ -72,11 +73,10 @@ BOOST_AUTO_TEST_CASE(capacity_allocation)
       BOOST_TEST( v.size() == 0 );
       BOOST_TEST( v.capacity() == 7 );
 
-      BOOST_TEST_WARN( X::counter(X::DEFAULT_CONSTRUCTED) == 8 );
-      BOOST_TEST_WARN( X::counter(X::DESTRUCTED) == 1 );
+      BOOST_TEST( X::counter(X::DEFAULT_CONSTRUCTED) == 0 );
+      BOOST_TEST( X::counter(X::CONSTRUCTED) == 0 );
    }
 
-   BOOST_TEST_WARN( X::counter(X::CONSTRUCTED) == X::counter(X::DEFAULT_CONSTRUCTED) );
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
    BOOST_TEST( X::counter(X::ALIVE) == 0 );
    BOOST_TEST( X::counter(X::CRITICAL) == 0 );
@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE(insertion_with_preallocation)
       BOOST_TEST( v.capacity() == 3 );
 
       BOOST_TEST_WARN( X::counter(X::INT_CONSTRUCTED) == 3 );
-      BOOST_TEST_WARN( X::counter(X::COPY_ASSIGNED) == 3 );
+      BOOST_TEST_WARN( X::counter(X::COPY_CONSTRUCTED) == 3 );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -133,7 +133,7 @@ BOOST_AUTO_TEST_CASE(reallocation)
       BOOST_TEST( v.size() == 3 );
       BOOST_TEST( v.capacity() == 7 );
 
-      BOOST_TEST_WARN( X::counter(X::COPY_ASSIGNED) == 6 );
+      BOOST_TEST_WARN( X::counter(X::COPY_CONSTRUCTED) == 6 );
 
       data = v.data();
 
@@ -240,10 +240,10 @@ BOOST_AUTO_TEST_CASE(special_members_insertion)
       v.push_back(3);
       v.push_back(4);
 
-      BOOST_TEST_WARN( X::counter(X::DEFAULT_CONSTRUCTED) == 10 );
+      BOOST_TEST_WARN( X::counter(X::DEFAULT_CONSTRUCTED) == 0 );
       BOOST_TEST_WARN( X::counter(X::INT_CONSTRUCTED) == 4 );
-      BOOST_TEST_WARN( X::counter(X::COPY_CONSTRUCTED) == 0 );
-      BOOST_TEST_WARN( X::counter(X::COPY_ASSIGNED) == 8 );
+      BOOST_TEST_WARN( X::counter(X::COPY_CONSTRUCTED) == 8 );
+      BOOST_TEST_WARN( X::counter(X::COPY_ASSIGNED) == 0 );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -273,7 +273,7 @@ BOOST_AUTO_TEST_CASE(pop_back)
       BOOST_TEST( v.size() == 2 );
       BOOST_TEST( v[0] == 1 );
       BOOST_TEST( v[1] == 2 );
-      BOOST_TEST( X::counter(X::DESTRUCTED) == destructed );
+      BOOST_TEST( X::counter(X::DESTRUCTED) == destructed + 1 );
 
       v.push_back(3);
 
@@ -286,7 +286,35 @@ BOOST_AUTO_TEST_CASE(pop_back)
       BOOST_TEST( v.data() == data );
       BOOST_TEST( v.capacity() == 4 );
       BOOST_TEST( v.size() == 0 );
-      BOOST_TEST( X::counter(X::DESTRUCTED) == destructed );
+      BOOST_TEST( X::counter(X::DESTRUCTED) == destructed + 3);
+   }
+
+   BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
+   BOOST_TEST( X::counter(X::ALIVE) == 0 );
+   BOOST_TEST( X::counter(X::CRITICAL) == 0 );
+}
+
+// clear test:
+BOOST_AUTO_TEST_CASE(clear)
+{
+   X::reset_counters();
+
+   {
+      epc::vector<X> v;
+
+      v.push_back(1);
+      v.push_back(2);
+      v.push_back(3);
+
+      auto data = v.data();
+      auto destructed = X::counter(X::DESTRUCTED);
+
+      v.clear();
+
+      BOOST_TEST( v.data() == data );
+      BOOST_TEST( v.capacity() == 4 );
+      BOOST_TEST( v.size() == 0 );
+      BOOST_TEST( X::counter(X::DESTRUCTED) == destructed + 3 );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -436,7 +464,7 @@ BOOST_AUTO_TEST_CASE(copy_constructor)
       auto data = v1.data();
       auto capacity = v1.capacity();
 
-      auto copy_assigned = X::counter(X::COPY_ASSIGNED);
+      auto copy_constructed = X::counter(X::COPY_CONSTRUCTED);
 
       epc::vector<X> v2(v1);
 
@@ -456,7 +484,7 @@ BOOST_AUTO_TEST_CASE(copy_constructor)
       BOOST_TEST( v2[1] == 2 );
       BOOST_TEST( v2[2] == 3 );
 
-      BOOST_TEST_WARN( X::counter(X::COPY_ASSIGNED) == copy_assigned + 3 );
+      BOOST_TEST_WARN( X::counter(X::COPY_CONSTRUCTED) == copy_constructed + 3 );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -704,7 +732,12 @@ BOOST_AUTO_TEST_CASE(reserve_exception)
    {
       epc::vector<X> v;
 
-      X::set_exception_counter(X::DEFAULT_CONSTRUCTOR, 2);
+      v.push_back(1);
+      v.push_back(2);
+
+      auto data = v.data();
+
+      X::set_exception_counter(X::COPY_CONSTRUCTOR, 2);
 
       try 
       {
@@ -712,9 +745,9 @@ BOOST_AUTO_TEST_CASE(reserve_exception)
       }
       catch (...)
       {
-         BOOST_TEST_WARN( v.data() == nullptr );
-         BOOST_TEST_WARN( v.capacity() == 0 );
-         BOOST_TEST( v.size() == 0 );
+         BOOST_TEST_WARN( v.data() == data );
+         BOOST_TEST_WARN( v.capacity() == 2 );
+         BOOST_TEST( v.size() == 2 );
       }
    }
 
@@ -725,7 +758,6 @@ BOOST_AUTO_TEST_CASE(reserve_exception)
    X::reset_exceptions();
 }
 
-
 // empty push_back exception test: 
 BOOST_AUTO_TEST_CASE(empty_push_back_exception)
 {
@@ -735,7 +767,7 @@ BOOST_AUTO_TEST_CASE(empty_push_back_exception)
    {
       epc::vector<X> v;
 
-      X::set_exception_counter(X::COPY_ASSIGNMENT_OP, 1);
+      X::set_exception_counter(X::COPY_CONSTRUCTOR, 1);
 
       try 
       {
@@ -745,6 +777,8 @@ BOOST_AUTO_TEST_CASE(empty_push_back_exception)
       {
          BOOST_TEST( v.size() == 0 );
       }
+
+      BOOST_TEST_WARN( v.size() == 0 );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -769,7 +803,9 @@ BOOST_AUTO_TEST_CASE(reallocation_exception)
       v.push_back(2);
       v.push_back(3);
 
-      X::set_exception_counter(X::COPY_ASSIGNMENT_OP, 2);
+      auto data = v.data();
+
+      X::set_exception_counter(X::COPY_CONSTRUCTOR, 2);
 
       try 
       {
@@ -779,6 +815,9 @@ BOOST_AUTO_TEST_CASE(reallocation_exception)
       {
          BOOST_TEST_WARN( v.size() == 3 );
       }
+
+      BOOST_TEST_WARN( v.size() == 3 );
+      BOOST_TEST_WARN( v.data() == data );
    }
 
    BOOST_TEST( X::counter(X::CONSTRUCTED) == X::counter(X::DESTRUCTED) );
@@ -801,7 +840,7 @@ BOOST_AUTO_TEST_CASE(copy_constructor_exception)
       v1.push_back(2);
       v1.push_back(3);
 
-      X::set_exception_counter(X::COPY_ASSIGNMENT_OP, 2);
+      X::set_exception_counter(X::COPY_CONSTRUCTOR, 2);
 
       try 
       {
@@ -837,6 +876,7 @@ BOOST_AUTO_TEST_CASE(copy_assignment_exception)
       v2.push_back(12);
 
       X::set_exception_counter(X::COPY_ASSIGNMENT_OP, 2);
+      X::set_exception_counter(X::COPY_CONSTRUCTOR, 2);
 
       try 
       {
