@@ -5,7 +5,7 @@
 
 namespace epc
 {
-    template <typename T>
+    template <typename T, size_t N>
     class vector
     {
     public:
