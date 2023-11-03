@@ -2,6 +2,8 @@
 #define EPC_VECTOR_H
 
 #include <cstdlib>
+#include <cstddef>
+#include <memory>
 
 namespace epc
 {
@@ -21,7 +23,7 @@ namespace epc
                     if (_storage != nullptr)
                     {
                         _storage = new std::byte[_capacity * sizeof(T)];
-                        construct(other._storage, _storage, other._size, copy_progress_size);
+                        reconstruct(other._storage, _storage, other._size, copy_progress_size);
                     }
                 }
                 catch (...)
@@ -100,7 +102,7 @@ namespace epc
                 {
                     tmp_storage = new std::byte[capacity * sizeof(T)];
 
-                    construct(_storage, tmp_storage, _size, tmp_size);
+                    reconstruct(_storage, tmp_storage, _size, tmp_size);
                     deconstruct(_storage, _size);
 
                     _storage = tmp_storage;
@@ -132,7 +134,7 @@ namespace epc
             }
 
         private:
-            void construct (std::byte* src, std::byte* dest, size_t src_size, size_t &dest_size)
+            void reconstruct (std::byte* src, std::byte* dest, size_t src_size, size_t &dest_size)
             {
                 T* src_t = reinterpret_cast<T*>(src);
                 T* dest_t = reinterpret_cast<T*>(dest);
