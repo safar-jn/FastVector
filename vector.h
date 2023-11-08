@@ -155,7 +155,7 @@ namespace epc
 
             size_t _capacity;
             size_t _size;
-            std::byte* _storage;
+            alignas(T) std::byte* _storage;
     };
 }
 
