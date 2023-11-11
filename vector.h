@@ -22,7 +22,7 @@ namespace epc
                 {
                     if (_storage != nullptr)
                     {
-                        _storage = new std::byte[_capacity * sizeof(T)];
+                        _storage = static_cast<std::byte*>(aligned_alloc(alignof(T), _capacity * sizeof(T)));
                         reconstruct(other._storage, _storage, other._size, copy_progress_size);
                     }
                 }
@@ -100,7 +100,7 @@ namespace epc
 
                 try
                 {
-                    tmp_storage = new std::byte[capacity * sizeof(T)];
+                    tmp_storage = static_cast<std::byte*>(aligned_alloc(alignof(T), capacity * sizeof(T)));
 
                     reconstruct(_storage, tmp_storage, _size, tmp_size);
                     deconstruct(_storage, _size);
@@ -155,7 +155,7 @@ namespace epc
 
             size_t _capacity;
             size_t _size;
-            alignas(T) std::byte* _storage;
+            std::byte* _storage;
     };
 }
 
