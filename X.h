@@ -30,6 +30,8 @@ public:
       INT_CONSTRUCTED,
       COPY_CONSTRUCTED,
       COPY_ASSIGNED,
+      MOVE_CONSTRUCTED,
+      MOVE_ASSIGNED,
       DESTRUCTED,
       ALIVE,
       CRITICAL,
@@ -73,6 +75,13 @@ public:
       counters_[ALIVE]++;
    }
 
+   X(X&& other) : i_(std::exchange(other.i_, -1)), this_(this)
+   {
+      counters_[CONSTRUCTED]++;
+      counters_[MOVE_CONSTRUCTED]++;
+      counters_[ALIVE]++;
+   }
+
    X& operator=(const X& other)
    {
       throw_if(COPY_ASSIGNMENT_OP, "X::operator=(const X&)");
@@ -82,6 +91,15 @@ public:
       i_ = other.i_;
       return *this;
    }
+
+   X& operator=(X&& other)
+   {
+      counters_[MOVE_ASSIGNED]++;
+
+      i_ = std::exchange(other.i_, -1);
+      return *this;
+   }
+
 
    ~X()
    {
