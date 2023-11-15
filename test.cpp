@@ -1,4 +1,4 @@
-#define BOOST_TEST_MODULE assignment3_test
+#define BOOST_TEST_MODULE assignment4_test
 
 #include <boost/test/included/unit_test.hpp>
 
