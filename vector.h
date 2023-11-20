@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstddef>
 #include <memory>
+#include <utility>
 
 namespace epc
 {
@@ -126,6 +127,7 @@ namespace epc
             {
                 return is_short() ? N : _capacity;
             }
+
 
             size_t size () const
             {
