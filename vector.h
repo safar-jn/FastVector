@@ -56,6 +56,9 @@ namespace epc
             {
                 clear();
                 swap(other);
+
+                other._data = other._buffer;
+                other._size = 0;
             }
 
             return *this;
@@ -140,7 +143,7 @@ namespace epc
             {
                 data_t = data() + i;
 
-                new(tmp_data_t + i) T(*data_t);
+                new(tmp_data_t + i) T(std::move(*data_t));
                 std::destroy_at(data_t);
             }
 
@@ -217,8 +220,7 @@ namespace epc
         size_t _size;
         union
         {
-            alignas(T)
-            std::byte _buffer[N * sizeof(T)];
+            alignas(T) std::byte _buffer[N * sizeof(T)];
             size_t _capacity;
         };
     };
