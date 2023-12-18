@@ -45,7 +45,7 @@ namespace epc
             return *this;
         }
 
-        vector (vector&& other)
+        vector (vector&& other): _data(_buffer), _size(0)
         {
             swap(other);
         }
@@ -176,7 +176,7 @@ namespace epc
 
                 for (; i < b_vec._size; i++)
                 {
-                    new(&s_vec[i]) T(b_vec[i]);
+                    new(&s_vec[i]) T(std::move(b_vec[i]));
                     std::destroy_at(&s_vec[i]);
                 }
 
@@ -200,7 +200,7 @@ namespace epc
 
                 for (size_t i = 0; i < s_vec._size; i++)
                 {
-                    new(&l_vec[i]) T(s_vec[i]);
+                    new(&l_vec[i]) T(std::move(s_vec[i]));
                     std::destroy_at(&s_vec[i]);
                 }
 
